@@ -26,6 +26,7 @@ Jimin은 게임 및 유튜브 콘텐츠 편집을 전문으로 하는 영상 편
 - BELOSREA
 - POKER FACE
 - O2 BLAST
+- 쇼츠: 세로형 영상을 가로 슬라이더로 추가하기 위한 예약 공간
 
 ## 편집 역량
 
@@ -43,3 +44,14 @@ Jimin은 게임 및 유튜브 콘텐츠 편집을 전문으로 하는 영상 편
 - Email: `jimin0377@naver.com`
 
 영상 편집 의뢰와 협업 문의를 위한 연락처는 포트폴리오 사이트의 Contact 섹션에서도 확인할 수 있습니다.
+
+## 영상 링크 수정 위치
+
+YouTube 링크는 `js/main.js` 파일의 `VIDEOS` 배열에 추가합니다.
+
+```js
+{cat:"DONGHAK", url:"https://www.youtube.com/watch?v=YouTube영상ID", views:12000}
+{cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:12000, format:"short", field:"게임", client:"DONGHAK"}
+```
+
+쇼츠는 `field`(분야)와 `client`(외주주/클라이언트) 값으로 한 번 더 분류됩니다.

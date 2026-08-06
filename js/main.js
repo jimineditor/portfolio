@@ -1,6 +1,28 @@
+// ---- EDIT NAVIGATION ----
+  // 1. YouTube 링크 넣는 곳: 아래 VIDEOS 배열에 url 또는 id 값을 넣습니다.
+  // 2. 일반 영상 예시: {cat:"DONGHAK", url:"https://www.youtube.com/watch?v=zKo46LYb7J8", views:32000}
+  // 3. 쇼츠 영상 예시: {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", client:"DONGHAK"}
+  // 4. 카테고리 순서 수정: CATS 배열을 수정합니다.
+  // 5. 쇼츠 예약 슬롯 수 수정: CAT_META["쇼츠"].reserveSlots 값을 수정합니다.
+  // 6. 쇼츠 분야/외주주 선택지 수정: CAT_META["쇼츠"].classifications 값을 수정합니다.
+
 // ---- DATA ----
   // 카테고리 표시 순서
-  const CATS = ["ALL","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST"];
+  const CATS = ["ALL","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST","쇼츠"];
+  const CAT_META = {
+    "쇼츠": {
+      itemLabel: "SHORTS",
+      note: "Vertical edits",
+      layout: "shorts",
+      reserveSlots: 6,
+      classifications: {
+        fields: ["게임","유튜브","브랜디드","예능/밈","기타"],
+        clients: ["DONGHAK","BELOSREA","POKER FACE","O2 BLAST","기타"]
+      }
+    }
+  };
+  // YouTube 링크 넣는 곳
+  // url에는 YouTube 전체 주소를, id에는 YouTube 영상 ID만 넣습니다. 둘 중 하나만 있으면 됩니다.
   // views: 조회수 (숫자만 채워주면 카테고리별로 높은 순으로 자동 정렬됩니다. 0이면 입력 순서 유지)
   const VIDEOS = [
     {cat:"메이플스토리&랜드", id:"TC8pSM7A93A", views:17000},
@@ -26,12 +48,15 @@
     {cat:"O2 BLAST", id:"-HToJmu7J0w", views:3400},
     {cat:"O2 BLAST", id:"WLt-YHicJzU", views:3200},
     {cat:"O2 BLAST", id:"US9eDmHtxTI", views:2700},
-    {cat:"O2 BLAST", id:"3zQOKucDGv8", views:2300}
+    {cat:"O2 BLAST", id:"3zQOKucDGv8", views:2300},
+    // 쇼츠 영상은 아래 예시처럼 추가하면 세로형 가로 슬라이더에 표시됩니다.
+    // {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", client:"DONGHAK"}
   ];
 
   const filtersEl = document.getElementById('filters');
   const catWrap = document.getElementById('catWrap');
   let current = "ALL";
+  let currentShortsFilter = "all";
 
   CATS.forEach(c=>{
     const n = c==="ALL" ? VIDEOS.length : VIDEOS.filter(v=>v.cat===c).length;
@@ -42,7 +67,24 @@
     filtersEl.appendChild(b);
   });
 
-  function thumbUrl(id){return (window.__resources && window.__resources['t_'+id]) || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;}
+  function youtubeId(value){
+    if(!value) return "";
+    const raw=String(value).trim();
+    try{
+      const url=new URL(raw);
+      const parts=url.pathname.split('/').filter(Boolean);
+      if(url.hostname.includes('youtu.be')) return parts[0] || raw;
+      if(parts[0]==='shorts' || parts[0]==='embed') return parts[1] || raw;
+      return url.searchParams.get('v') || raw;
+    }catch(e){
+      return raw;
+    }
+  }
+  function videoId(v){return youtubeId(v.id || v.url);}
+  function thumbUrl(v){
+    const id=typeof v==='object' ? videoId(v) : youtubeId(v);
+    return (window.__resources && window.__resources['t_'+id]) || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  }
   function fmtShort(n){
     if(!n) return "";
     if(n>=1000){
@@ -56,21 +98,126 @@
     if(!n) return "";
     return "조회수 약 "+fmtShort(n);
   }
+  function catMeta(cat){
+    return CAT_META[cat] || {};
+  }
+  function videoFormat(v){
+    return v.format || (catMeta(v.cat).layout === "shorts" ? "short" : "wide");
+  }
+  function uniqueValues(values){
+    return values.filter((value,index,self)=>value && self.indexOf(value)===index);
+  }
+  function shortField(v){
+    return v.field || "미분류";
+  }
+  function shortClient(v){
+    return v.client || "미정";
+  }
+  function parseShortFilter(key){
+    const idx=key.indexOf(':');
+    if(idx<0) return {type:key,value:""};
+    return {type:key.slice(0,idx),value:key.slice(idx+1)};
+  }
+  function matchesShortFilter(v,key){
+    const filter=parseShortFilter(key);
+    if(filter.type==="all") return true;
+    if(filter.type==="field") return shortField(v)===filter.value;
+    if(filter.type==="client") return shortClient(v)===filter.value;
+    return true;
+  }
+  function shortFilterDefs(list,meta){
+    const cfg=meta.classifications || {};
+    const fields=uniqueValues([
+      ...(cfg.fields || []),
+      ...list.map(v=>v.field).filter(Boolean),
+      ...(list.some(v=>!v.field) ? ["미분류"] : [])
+    ]);
+    const clients=uniqueValues([
+      ...(cfg.clients || []),
+      ...list.map(v=>v.client).filter(Boolean),
+      ...(list.some(v=>!v.client) ? ["미정"] : [])
+    ]);
+    return [
+      {key:"all",group:"all",label:"전체",count:list.length},
+      ...fields.map(value=>({key:`field:${value}`,group:"field",label:value,count:list.filter(v=>matchesShortFilter(v,`field:${value}`)).length})),
+      ...clients.map(value=>({key:`client:${value}`,group:"client",label:value,count:list.filter(v=>matchesShortFilter(v,`client:${value}`)).length}))
+    ];
+  }
+  function shortFilterLabel(key){
+    const filter=parseShortFilter(key);
+    if(filter.type==="field") return {kicker:"FIELD",title:filter.value,meta:"분야 예약"};
+    if(filter.type==="client") return {kicker:"CLIENT",title:filter.value,meta:"외주주 예약"};
+    return {kicker:"SHORTS",title:"분류 슬롯",meta:"추가 예정"};
+  }
+  function makeShortsSubnav(list,meta,defs){
+    const nav=document.createElement('div');
+    nav.className='shorts-subnav';
+    nav.setAttribute('aria-label','쇼츠 추가 분류');
+    const groups=[
+      {key:"all",label:"보기"},
+      {key:"field",label:"분야"},
+      {key:"client",label:"외주주"}
+    ];
+    groups.forEach(group=>{
+      const groupDefs=defs.filter(def=>def.group===group.key);
+      if(!groupDefs.length) return;
+      const row=document.createElement('div');
+      row.className='shorts-subrow';
+      const label=document.createElement('span');
+      label.className='shorts-sub-label';
+      label.textContent=group.label;
+      row.appendChild(label);
+      groupDefs.forEach(def=>{
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='subchip'+(currentShortsFilter===def.key?' active':'');
+        btn.innerHTML=`${def.label} <span class="n">${def.count}</span>`;
+        btn.onclick=()=>{
+          currentShortsFilter=def.key;
+          render();
+        };
+        row.appendChild(btn);
+      });
+      nav.appendChild(row);
+    });
+    return nav;
+  }
   function makeThumb(v,idx){
     const t=document.createElement('div');
-    t.className='thumb';
+    const format=videoFormat(v);
+    const id=videoId(v);
+    t.className='thumb'+(format==="short"?' thumb-short':'');
     t.setAttribute('tabindex','0');
     t.setAttribute('role','button');
     t.setAttribute('aria-label',v.cat+' 영상 재생');
     t.innerHTML=`
-      <img src="${thumbUrl(v.id)}" loading="lazy" alt="${v.cat}"
+      <img src="${thumbUrl(v)}" loading="lazy" alt="${v.cat}"
            >
       <span class="rank${idx===0?' top':''}">#${idx+1}</span>
       <span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>
       <div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
-    t.addEventListener('click',()=>openVideo(v.id));
-    t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(v.id);}});
+    t.addEventListener('click',()=>openVideo(id,format));
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(id,format);}});
     return t;
+  }
+  function makeReserveSlot(cat,idx,filterKey){
+    const filter=shortFilterLabel(filterKey);
+    const card=document.createElement('article');
+    card.className='card card-short card-reserve';
+    card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
+    card.innerHTML=`
+      <div class="thumb thumb-short thumb-reserve" aria-hidden="true">
+        <span class="rank">${String(idx + 1).padStart(2,'0')}</span>
+        <div class="reserve-frame">
+          <span class="reserve-kicker">${filter.kicker}</span>
+          <span class="reserve-title">${filter.title}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${cat}</div>
+        <div class="card-views">${filter.meta}</div>
+      </div>`;
+    return card;
   }
 
   function render(){
@@ -78,38 +225,107 @@
     const cats = CATS.filter(c=>c!=="ALL" && (current==="ALL"||current===c));
     cats.forEach((cat,ci)=>{
       // 조회수 내림차순 (동률은 입력 순서 유지)
-      const list=VIDEOS.filter(v=>v.cat===cat)
+      const rawList=VIDEOS.filter(v=>v.cat===cat)
         .map((v,i)=>({...v,i}))
         .sort((a,b)=> (b.views-a.views) || (a.i-b.i));
 
       const idxNum = String(CATS.indexOf(cat)).padStart(2,'0');
+      const meta = catMeta(cat);
+      const isShorts = meta.layout==="shorts";
+      const shortDefs = isShorts ? shortFilterDefs(rawList,meta) : [];
+      if(isShorts && !shortDefs.some(def=>def.key===currentShortsFilter)) currentShortsFilter="all";
+      const list = isShorts && currentShortsFilter!=="all"
+        ? rawList.filter(v=>matchesShortFilter(v,currentShortsFilter))
+        : rawList;
+      const itemLabel = meta.itemLabel || "VIDEOS";
+      const countText = isShorts && currentShortsFilter!=="all" && rawList.length ? `${list.length}/${rawList.length}` : list.length;
       const block=document.createElement('div');
-      block.className='cat-block reveal';
+      block.className='cat-block reveal'+(isShorts?' cat-shorts':'');
       block.innerHTML=`<div class="cat-head">
           <span class="cat-idx">${idxNum}</span>
           <span class="cat-name">${cat}</span>
-          <span class="cat-count">${list.length} VIDEOS</span>
-          <span class="cat-note">Sorted by views</span>
+          <span class="cat-count">${countText} ${itemLabel}</span>
+          <span class="cat-note">${meta.note || "Sorted by views"}</span>
         </div>`;
 
       const grid=document.createElement('div');
-      grid.className='grid';
-      list.forEach((v,idx)=>{
-        const card=document.createElement('article');
-        card.className='card';
-        card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
-        card.appendChild(makeThumb(v,idx));
-        const body=document.createElement('div');
-        body.className='card-body';
-        body.innerHTML=`<div class="card-cat">#${idx+1} · ${v.cat}</div>
-          <div class="card-views">${fmtViews(v.views)}</div>`;
-        card.appendChild(body);
-        grid.appendChild(card);
-      });
-      block.appendChild(grid);
+      grid.className='grid'+(isShorts?' grid-shorts':'')+(list.length===0?' grid-empty':'');
+      if(list.length){
+        list.forEach((v,idx)=>{
+          const card=document.createElement('article');
+          card.className='card'+(videoFormat(v)==="short"?' card-short':'');
+          card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
+          card.appendChild(makeThumb(v,idx));
+          const body=document.createElement('div');
+          body.className='card-body';
+          body.innerHTML=videoFormat(v)==="short"
+            ? `<div class="card-cat">#${idx+1} · ${v.cat}</div>
+              <div class="short-meta"><span>${shortField(v)}</span><span>${shortClient(v)}</span></div>
+              <div class="card-views">${fmtViews(v.views) || "조회수 미입력"}</div>`
+            : `<div class="card-cat">#${idx+1} · ${v.cat}</div>
+              <div class="card-views">${fmtViews(v.views)}</div>`;
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }else if(isShorts){
+        const slots = meta.reserveSlots || 3;
+        for(let i=0;i<slots;i++) grid.appendChild(makeReserveSlot(cat,i,currentShortsFilter));
+      }
+      if(isShorts){
+        const slider=document.createElement('div');
+        slider.className='shorts-slider';
+        const controls=document.createElement('div');
+        controls.className='shorts-controls';
+        controls.innerHTML=`
+          <button class="slider-btn" type="button" data-slide="-1" aria-label="쇼츠 이전">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <button class="slider-btn" type="button" data-slide="1" aria-label="쇼츠 다음">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>`;
+        slider.appendChild(makeShortsSubnav(rawList,meta,shortDefs));
+        slider.appendChild(controls);
+        slider.appendChild(grid);
+        block.appendChild(slider);
+        requestAnimationFrame(()=>setupShortsSlider(slider,grid));
+      }else{
+        block.appendChild(grid);
+      }
       catWrap.appendChild(block);
       requestAnimationFrame(()=>observeReveals(block));
     });
+  }
+  function setupShortsSlider(slider,track){
+    const buttons=slider.querySelectorAll('[data-slide]');
+    const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step=()=>{
+      const card=track.querySelector('.card');
+      if(!card) return Math.max(track.clientWidth * .8, 240);
+      const styles=window.getComputedStyle(track);
+      const gap=parseFloat(styles.columnGap || styles.gap) || 24;
+      return card.getBoundingClientRect().width + gap;
+    };
+    const update=()=>{
+      const max=Math.max(track.scrollWidth-track.clientWidth,0);
+      const atStart=track.scrollLeft<=2;
+      const atEnd=track.scrollLeft>=max-2;
+      slider.classList.toggle('is-start',atStart);
+      slider.classList.toggle('is-end',atEnd);
+      buttons.forEach(btn=>{
+        const dir=Number(btn.dataset.slide);
+        btn.disabled=(dir<0 && atStart) || (dir>0 && atEnd) || max===0;
+      });
+    };
+    buttons.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        track.scrollBy({
+          left:Number(btn.dataset.slide)*step(),
+          behavior:prefersReduced?'auto':'smooth'
+        });
+      });
+    });
+    track.addEventListener('scroll',()=>requestAnimationFrame(update),{passive:true});
+    update();
   }
 
   // ---- REVEAL ON SCROLL ----
@@ -163,8 +379,9 @@
     modalContent.innerHTML=''; // stop video
     document.body.style.overflow='';
   }
-  function openVideo(id){
-    openModal(`<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
+  function openVideo(id,format){
+    const videoClass = format==="short" ? "video-wrap video-wrap-short" : "video-wrap";
+    openModal(`<div class="${videoClass}"><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
   }
   function openContactModal(){
     openModal(`<div class="modal-contact">
