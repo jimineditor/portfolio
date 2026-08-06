@@ -1,14 +1,14 @@
 // ---- EDIT NAVIGATION ----
   // 1. YouTube 링크 넣는 곳: 아래 VIDEOS 배열에 url 또는 id 값을 넣습니다.
   // 2. 일반 영상 예시: {cat:"DONGHAK", url:"https://www.youtube.com/watch?v=zKo46LYb7J8", views:32000}
-  // 3. 쇼츠 영상 예시: {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", client:"DONGHAK"}
+  // 3. 쇼츠 영상 예시: {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", videoType:"하이라이트", client:"DONGHAK"}
   // 4. 카테고리 순서 수정: CATS 배열을 수정합니다.
   // 5. 쇼츠 예약 슬롯 수 수정: CAT_META["쇼츠"].reserveSlots 값을 수정합니다.
-  // 6. 쇼츠 분야/외주주 선택지 수정: CAT_META["쇼츠"].classifications 값을 수정합니다.
+  // 6. 쇼츠 분야/영상분류/외주주 선택지 수정: CAT_META["쇼츠"].classifications 값을 수정합니다.
 
 // ---- DATA ----
   // 카테고리 표시 순서
-  const CATS = ["ALL","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST","쇼츠"];
+  const CATS = ["ALL","쇼츠","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST"];
   const CAT_META = {
     "쇼츠": {
       itemLabel: "SHORTS",
@@ -17,6 +17,7 @@
       reserveSlots: 6,
       classifications: {
         fields: ["게임","유튜브","브랜디드","예능/밈","기타"],
+        videoTypes: ["하이라이트","클립","광고","정보/리뷰","티저","기타"],
         clients: ["DONGHAK","BELOSREA","POKER FACE","O2 BLAST","기타"]
       }
     }
@@ -50,7 +51,7 @@
     {cat:"O2 BLAST", id:"US9eDmHtxTI", views:2700},
     {cat:"O2 BLAST", id:"3zQOKucDGv8", views:2300},
     // 쇼츠 영상은 아래 예시처럼 추가하면 세로형 가로 슬라이더에 표시됩니다.
-    // {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", client:"DONGHAK"}
+    // {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", videoType:"하이라이트", client:"DONGHAK"}
   ];
 
   const filtersEl = document.getElementById('filters');
@@ -110,6 +111,9 @@
   function shortField(v){
     return v.field || "미분류";
   }
+  function shortVideoType(v){
+    return v.videoType || "유형 미정";
+  }
   function shortClient(v){
     return v.client || "미정";
   }
@@ -122,6 +126,7 @@
     const filter=parseShortFilter(key);
     if(filter.type==="all") return true;
     if(filter.type==="field") return shortField(v)===filter.value;
+    if(filter.type==="videoType") return shortVideoType(v)===filter.value;
     if(filter.type==="client") return shortClient(v)===filter.value;
     return true;
   }
@@ -132,6 +137,11 @@
       ...list.map(v=>v.field).filter(Boolean),
       ...(list.some(v=>!v.field) ? ["미분류"] : [])
     ]);
+    const videoTypes=uniqueValues([
+      ...(cfg.videoTypes || []),
+      ...list.map(v=>v.videoType).filter(Boolean),
+      ...(list.some(v=>!v.videoType) ? ["유형 미정"] : [])
+    ]);
     const clients=uniqueValues([
       ...(cfg.clients || []),
       ...list.map(v=>v.client).filter(Boolean),
@@ -140,12 +150,14 @@
     return [
       {key:"all",group:"all",label:"전체",count:list.length},
       ...fields.map(value=>({key:`field:${value}`,group:"field",label:value,count:list.filter(v=>matchesShortFilter(v,`field:${value}`)).length})),
+      ...videoTypes.map(value=>({key:`videoType:${value}`,group:"videoType",label:value,count:list.filter(v=>matchesShortFilter(v,`videoType:${value}`)).length})),
       ...clients.map(value=>({key:`client:${value}`,group:"client",label:value,count:list.filter(v=>matchesShortFilter(v,`client:${value}`)).length}))
     ];
   }
   function shortFilterLabel(key){
     const filter=parseShortFilter(key);
     if(filter.type==="field") return {kicker:"FIELD",title:filter.value,meta:"분야 예약"};
+    if(filter.type==="videoType") return {kicker:"TYPE",title:filter.value,meta:"영상 분류 예약"};
     if(filter.type==="client") return {kicker:"CLIENT",title:filter.value,meta:"외주주 예약"};
     return {kicker:"SHORTS",title:"분류 슬롯",meta:"추가 예정"};
   }
@@ -156,6 +168,7 @@
     const groups=[
       {key:"all",label:"보기"},
       {key:"field",label:"분야"},
+      {key:"videoType",label:"영상"},
       {key:"client",label:"외주주"}
     ];
     groups.forEach(group=>{
@@ -260,7 +273,7 @@
           body.className='card-body';
           body.innerHTML=videoFormat(v)==="short"
             ? `<div class="card-cat">#${idx+1} · ${v.cat}</div>
-              <div class="short-meta"><span>${shortField(v)}</span><span>${shortClient(v)}</span></div>
+              <div class="short-meta"><span>${shortField(v)}</span><span>${shortVideoType(v)}</span><span>${shortClient(v)}</span></div>
               <div class="card-views">${fmtViews(v.views) || "조회수 미입력"}</div>`
             : `<div class="card-cat">#${idx+1} · ${v.cat}</div>
               <div class="card-views">${fmtViews(v.views)}</div>`;
