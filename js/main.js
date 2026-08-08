@@ -8,7 +8,7 @@
 
 // ---- DATA ----
   // 카테고리 표시 순서
-  const CATS = ["ALL","쇼츠","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST"];
+  const CATS = ["ALL","쇼츠","도현","학살","T1 Buzz","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST"];
   const CAT_META = {
     "쇼츠": {
       itemLabel: "SHORTS",
@@ -26,6 +26,18 @@
   // url에는 YouTube 전체 주소를, id에는 YouTube 영상 ID만 넣습니다. 둘 중 하나만 있으면 됩니다.
   // views: 조회수 (숫자만 채워주면 카테고리별로 높은 순으로 자동 정렬됩니다. 0이면 입력 순서 유지)
   const VIDEOS = [
+    {cat:"도현", id:"JLEoL-tUtg8", views:22336},
+    {cat:"도현", id:"c3HubhviESM", views:9983},
+    {cat:"도현", id:"JGVn_LJ1LFU", views:6438},
+    {cat:"도현", id:"bgejHnqXOy0", views:6015},
+    {cat:"학살", id:"gpfHXQ7AoLI", views:59935},
+    {cat:"학살", id:"7mIKS74z6h0", views:31609},
+    {cat:"학살", id:"6h413-FnjbI", views:24007},
+    {cat:"T1 Buzz", id:"RhHoPjfRIhY", views:7523},
+    {cat:"쇼츠", id:"mx9RksSBma8", views:0, format:"short"},
+    {cat:"쇼츠", id:"DHx7Nh2pp_E", views:0, format:"short"},
+    {cat:"쇼츠", id:"JsED7H-2FfA", views:0, format:"short"},
+    {cat:"쇼츠", id:"dNIs9KPYTsY", views:0, format:"short"},
     {cat:"메이플스토리&랜드", id:"TC8pSM7A93A", views:17000},
     {cat:"메이플스토리&랜드", id:"5eeRgnahwY8", views:15000},
     {cat:"메이플스토리&랜드", id:"Jrnrbc12iUI", views:11000},
@@ -203,11 +215,12 @@
     t.setAttribute('tabindex','0');
     t.setAttribute('role','button');
     t.setAttribute('aria-label',v.cat+' 영상 재생');
+    const viewsBadge = format==="short" ? "" : `<span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>`;
     t.innerHTML=`
       <img src="${thumbUrl(v)}" loading="lazy" alt="${v.cat}"
            >
       <span class="rank${idx===0?' top':''}">#${idx+1}</span>
-      <span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>
+      ${viewsBadge}
       <div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
     t.addEventListener('click',()=>openVideo(id,format));
     t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(id,format);}});
@@ -273,8 +286,7 @@
           body.className='card-body';
           body.innerHTML=videoFormat(v)==="short"
             ? `<div class="card-cat">#${idx+1} · ${v.cat}</div>
-              <div class="short-meta"><span>${shortField(v)}</span><span>${shortVideoType(v)}</span><span>${shortClient(v)}</span></div>
-              <div class="card-views">${fmtViews(v.views) || "조회수 미입력"}</div>`
+              <div class="short-meta"><span>${shortField(v)}</span><span>${shortVideoType(v)}</span><span>${shortClient(v)}</span></div>`
             : `<div class="card-cat">#${idx+1} · ${v.cat}</div>
               <div class="card-views">${fmtViews(v.views)}</div>`;
           card.appendChild(body);
