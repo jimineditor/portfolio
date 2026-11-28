@@ -19,17 +19,10 @@ Jimin은 게임 및 유튜브 콘텐츠 편집을 전문으로 하는 영상 편
 
 ## 작업 카테고리
 
-포트폴리오에는 총 36개 이상의 편집 영상이 포함되어 있습니다.
+포트폴리오에는 총 44개의 편집 영상이 포함되어 있습니다. 카테고리는 숏폼과 롱폼 두 가지입니다.
 
-- 쇼츠: 세로형 영상을 가로 슬라이더로 보여주는 영역
-- 도현
-- 학살
-- T1 Buzz
-- 메이플스토리&랜드
-- DONGHAK
-- BELOSREA
-- POKER FACE
-- O2 BLAST
+- 숏폼: 세로형 영상 8개 (한 화면 4장 슬라이더)
+- 롱폼: 가로형 영상 36개 (4열 그리드, DONGHAK 영상이 맨 앞 1~2행, 이후 조회수 높은 순)
 
 ## 편집 역량
 
@@ -45,6 +38,7 @@ Jimin은 게임 및 유튜브 콘텐츠 편집을 전문으로 하는 영상 편
 
 - Discord: `jimin719`
 - Email: `jimin0377@naver.com`
+- 카카오톡 오픈채팅: https://open.kakao.com/o/s4NuyKXi
 
 영상 편집 의뢰와 협업 문의를 위한 연락처는 포트폴리오 사이트의 Contact 섹션에서도 확인할 수 있습니다.
 
@@ -53,8 +47,8 @@ Jimin은 게임 및 유튜브 콘텐츠 편집을 전문으로 하는 영상 편
 YouTube 링크는 `js/main.js` 파일의 `VIDEOS` 배열에 추가합니다.
 
 ```js
-{cat:"DONGHAK", url:"https://www.youtube.com/watch?v=YouTube영상ID", views:12000}
-{cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:12000, format:"short", field:"게임", videoType:"하이라이트", client:"DONGHAK"}
+{cat:"롱폼", channel:"DONGHAK", url:"https://www.youtube.com/watch?v=YouTube영상ID", views:12000}
+{cat:"숏폼", url:"https://www.youtube.com/shorts/YouTube영상ID"}
 ```
 
-쇼츠는 `field`(분야), `videoType`(영상 분류), `client`(외주주/클라이언트) 값으로 한 번 더 분류됩니다.
+롱폼 맨 앞에 보여줄 채널은 `LONG_PRIORITY` 배열에서 정합니다.

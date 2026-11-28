@@ -14,9 +14,9 @@
     <a href="#home" class="logo">Jimin<span class="dot">.</span> <span class="tag">VIDEO EDITOR</span></a>
     <nav class="nav-links" id="navlinks">
       <a href="#home">HOME</a>
+      <a href="#contact">CONTACT</a>
       <a href="#work">WORK</a>
       <a href="#about">ABOUT</a>
-      <a href="#contact">CONTACT</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
@@ -38,7 +38,7 @@
     </div>
     <div class="hero-stats">
       <div class="stat"><div class="num">8+</div><div class="lbl">협업 채널</div></div>
-      <div class="stat"><div class="num">36+</div><div class="lbl">편집 영상</div></div>
+      <div class="stat"><div class="num">44+</div><div class="lbl">편집 영상</div></div>
       <div class="stat"><div class="num accent-text">∞</div><div class="lbl">퀄리티에 대한 집착</div></div>
     </div>
   </div>
@@ -50,13 +50,34 @@
   </div>
 </section>
 
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-block reveal">
+      <div class="contact-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15.1 4l-.2.4c1.5.4 2.9 1 4.2 1.9A13.8 13.8 0 0 0 7 6.3c1.3-.9 2.7-1.5 4.2-1.9L11 4a17 17 0 0 0-4.2 1.3C4.1 9.2 3.4 13 3.7 16.7A17 17 0 0 0 8.9 19.4l1.1-1.8c-.6-.2-1.2-.5-1.7-.9l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.8a17 17 0 0 0 5.2-2.7c.4-4.3-.7-8-2.9-11.4ZM9.7 14.4c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.9 2.1-1.9 2.1Zm6.7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"></path></svg>
+      </div>
+      <div class="contact-kicker">Contact</div>
+      <h2>함께 작업하실래요?</h2>
+      <p class="contact-desc">영상 편집 의뢰, 협업 문의 모두 환영합니다. 디스코드, 카카오톡 오픈채팅, 이메일로 편하게 연락 주세요.</p>
+      <div class="contact-links">
+        <a href="https://discord.com/users/jimin719" target="_blank" rel="noopener" class="btn btn-primary">Discord · jimin719</a>
+        <a href="https://open.kakao.com/o/s4NuyKXi" target="_blank" rel="noopener" class="btn btn-ghost">카카오톡 오픈채팅</a>
+        <a href="mailto:jimin0377@naver.com" class="btn btn-ghost">Email 보내기</a>
+        <button class="btn btn-ghost" id="copyDiscord">아이디 복사</button>
+      </div>
+      <p class="contact-id">DISCORD : <strong>jimin719</strong> &nbsp;·&nbsp; EMAIL : <strong>jimin0377@naver.com</strong> &nbsp;·&nbsp; KAKAOTALK : <strong><a href="https://open.kakao.com/o/s4NuyKXi" target="_blank" rel="noopener">오픈채팅</a></strong></p>
+    </div>
+  </div>
+</section>
+
 <!-- WORK -->
 <section id="work">
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="sec-kicker">Portfolio</div>
       <h2 class="sec-title">Selected Work</h2>
-      <p class="sec-sub">쇼츠를 먼저 보여준 뒤, 긴 영상 작업을 카테고리별 조회수 높은 순으로 나열했습니다.</p>
+      <p class="sec-sub">숏폼과 롱폼으로 나누어 작업물을 보여드립니다.</p>
     </div>
     <div class="filters reveal" id="filters"></div>
     <div id="catWrap"></div>
@@ -90,26 +111,6 @@
         <div class="skill-row"><div class="top"><span>모션 그래픽</span><span class="pct">85%</span></div><div class="bar"><span style="--w:85%"></span></div></div>
         <div class="skill-row"><div class="top"><span>썸네일 / 디자인</span><span class="pct">80%</span></div><div class="bar"><span style="--w:80%"></span></div></div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="wrap">
-    <div class="contact-block reveal">
-      <div class="contact-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15.1 4l-.2.4c1.5.4 2.9 1 4.2 1.9A13.8 13.8 0 0 0 7 6.3c1.3-.9 2.7-1.5 4.2-1.9L11 4a17 17 0 0 0-4.2 1.3C4.1 9.2 3.4 13 3.7 16.7A17 17 0 0 0 8.9 19.4l1.1-1.8c-.6-.2-1.2-.5-1.7-.9l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.8a17 17 0 0 0 5.2-2.7c.4-4.3-.7-8-2.9-11.4ZM9.7 14.4c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.9 2.1-1.9 2.1Zm6.7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"></path></svg>
-      </div>
-      <div class="contact-kicker">Contact</div>
-      <h2>함께 작업하실래요?</h2>
-      <p class="contact-desc">영상 편집 의뢰, 협업 문의 모두 환영합니다. 디스코드나 이메일로 편하게 연락 주세요.</p>
-      <div class="contact-links">
-        <a href="https://discord.com/users/jimin719" target="_blank" rel="noopener" class="btn btn-primary">Discord · jimin719</a>
-        <a href="mailto:jimin0377@naver.com" class="btn btn-ghost">Email 보내기</a>
-        <button class="btn btn-ghost" id="copyDiscord">아이디 복사</button>
-      </div>
-      <p class="contact-id">DISCORD : <strong>jimin719</strong> &nbsp;·&nbsp; EMAIL : <strong>jimin0377@naver.com</strong></p>
     </div>
   </div>
 </section>

@@ -1,75 +1,76 @@
 // ---- EDIT NAVIGATION ----
   // 1. YouTube 링크 넣는 곳: 아래 VIDEOS 배열에 url 또는 id 값을 넣습니다.
-  // 2. 일반 영상 예시: {cat:"DONGHAK", url:"https://www.youtube.com/watch?v=zKo46LYb7J8", views:32000}
-  // 3. 쇼츠 영상 예시: {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", videoType:"하이라이트", client:"DONGHAK"}
-  // 4. 카테고리 순서 수정: CATS 배열을 수정합니다.
-  // 5. 쇼츠 예약 슬롯 수 수정: CAT_META["쇼츠"].reserveSlots 값을 수정합니다.
-  // 6. 쇼츠 분야/영상분류/외주주 선택지 수정: CAT_META["쇼츠"].classifications 값을 수정합니다.
+  // 2. 롱폼 영상 예시: {cat:"롱폼", channel:"DONGHAK", url:"https://www.youtube.com/watch?v=zKo46LYb7J8", views:32000}
+  // 3. 숏폼 영상 예시: {cat:"숏폼", url:"https://www.youtube.com/shorts/YouTube영상ID"}
+  // 4. 카테고리는 숏폼 / 롱폼 두 가지뿐입니다. (CATS 배열)
+  // 5. 롱폼에서 맨 앞에 보여줄 채널 수정: LONG_PRIORITY 배열을 수정합니다.
 
 // ---- DATA ----
   // 카테고리 표시 순서
-  const CATS = ["ALL","쇼츠","도현","학살","T1 Buzz","메이플스토리&랜드","DONGHAK","BELOSREA","POKER FACE","O2 BLAST"];
+  const CATS = ["ALL","숏폼","롱폼"];
   const CAT_META = {
-    "쇼츠": {
-      itemLabel: "SHORTS",
-      note: "Vertical edits",
-      layout: "shorts",
-      reserveSlots: 6,
-      classifications: {
-        fields: ["게임","유튜브","브랜디드","예능/밈","기타"],
-        videoTypes: ["하이라이트","클립","광고","정보/리뷰","티저","기타"],
-        clients: ["DONGHAK","BELOSREA","POKER FACE","O2 BLAST","기타"]
-      }
-    }
+    "숏폼": {itemLabel:"SHORTS", note:"Vertical edits", layout:"shorts"},
+    "롱폼": {itemLabel:"VIDEOS", note:"Landscape edits"}
   };
+  // 롱폼에서 맨 앞(1번칸부터)에 노출할 채널. 앞에 적을수록 먼저 나옵니다.
+  // 그 뒤 나머지 채널은 조회수 높은 순입니다.
+  const LONG_PRIORITY = ["DONGHAK"];
   // YouTube 링크 넣는 곳
   // url에는 YouTube 전체 주소를, id에는 YouTube 영상 ID만 넣습니다. 둘 중 하나만 있으면 됩니다.
-  // views: 조회수 (숫자만 채워주면 카테고리별로 높은 순으로 자동 정렬됩니다. 0이면 입력 순서 유지)
+  // channel: 롱폼 카드에 표시되는 채널/프로젝트 이름
+  // views: 조회수 (숫자만 채워주면 높은 순으로 자동 정렬됩니다. 0이면 입력 순서 유지)
   const VIDEOS = [
-    {cat:"도현", id:"JLEoL-tUtg8", views:22336},
-    {cat:"도현", id:"c3HubhviESM", views:9983},
-    {cat:"도현", id:"JGVn_LJ1LFU", views:6438},
-    {cat:"도현", id:"bgejHnqXOy0", views:6015},
-    {cat:"학살", id:"gpfHXQ7AoLI", views:59935},
-    {cat:"학살", id:"7mIKS74z6h0", views:31609},
-    {cat:"학살", id:"6h413-FnjbI", views:24007},
-    {cat:"T1 Buzz", id:"RhHoPjfRIhY", views:7523},
-    {cat:"쇼츠", id:"mx9RksSBma8", views:0, format:"short"},
-    {cat:"쇼츠", id:"DHx7Nh2pp_E", views:0, format:"short"},
-    {cat:"쇼츠", id:"JsED7H-2FfA", views:0, format:"short"},
-    {cat:"쇼츠", id:"dNIs9KPYTsY", views:0, format:"short"},
-    {cat:"메이플스토리&랜드", id:"TC8pSM7A93A", views:17000},
-    {cat:"메이플스토리&랜드", id:"5eeRgnahwY8", views:15000},
-    {cat:"메이플스토리&랜드", id:"Jrnrbc12iUI", views:11000},
-    {cat:"메이플스토리&랜드", id:"1yaCMYXKkt8", views:9500},
-    {cat:"메이플스토리&랜드", id:"yKj93qMkA9Q", views:8700},
-    {cat:"메이플스토리&랜드", id:"N4t-u13EMls", views:1900},
-    {cat:"DONGHAK", id:"zKo46LYb7J8", views:32000},
-    {cat:"DONGHAK", id:"4MydIVad-XQ", views:8900},
-    {cat:"DONGHAK", id:"TTy53pMlAlo", views:7700},
-    {cat:"DONGHAK", id:"we1kgvH7Cag", views:4400},
-    {cat:"BELOSREA", id:"AYBZJNnfFBo", views:10000},
-    {cat:"BELOSREA", id:"9XoPTgCx7dc", views:4000},
-    {cat:"BELOSREA", id:"_4L5FOT4j4Q", views:3700},
-    {cat:"BELOSREA", id:"O8X5A4gGOeE", views:3100},
-    {cat:"POKER FACE", id:"c0Ae9LyM5GA", views:2600},
-    {cat:"POKER FACE", id:"G-4zT0cBVyk", views:2200},
-    {cat:"POKER FACE", id:"Cvt9-6HC6Qk", views:1800},
-    {cat:"POKER FACE", id:"3OG_muLOLUY", views:1300},
-    {cat:"POKER FACE", id:"znYFGdSfXy4", views:1100},
-    {cat:"O2 BLAST", id:"spqnOP4mbJ4", views:4500},
-    {cat:"O2 BLAST", id:"-HToJmu7J0w", views:3400},
-    {cat:"O2 BLAST", id:"WLt-YHicJzU", views:3200},
-    {cat:"O2 BLAST", id:"US9eDmHtxTI", views:2700},
-    {cat:"O2 BLAST", id:"3zQOKucDGv8", views:2300},
-    // 쇼츠 영상은 아래 예시처럼 추가하면 세로형 가로 슬라이더에 표시됩니다.
-    // {cat:"쇼츠", url:"https://www.youtube.com/shorts/YouTube영상ID", views:0, format:"short", field:"게임", videoType:"하이라이트", client:"DONGHAK"}
+    // ---- 롱폼 ----
+    {cat:"롱폼", channel:"DONGHAK", id:"zKo46LYb7J8", views:32000},
+    {cat:"롱폼", channel:"DONGHAK", id:"4MydIVad-XQ", views:8900},
+    {cat:"롱폼", channel:"DONGHAK", id:"TTy53pMlAlo", views:7700},
+    {cat:"롱폼", channel:"DONGHAK", id:"we1kgvH7Cag", views:4400},
+    {cat:"롱폼", channel:"DONGHAK", id:"7LaxTO_OqUU", views:39611},
+    {cat:"롱폼", channel:"DONGHAK", id:"wIHvx9ZdPio", views:37849},
+    {cat:"롱폼", channel:"DONGHAK", id:"YHJxxOm9VxQ", views:29503},
+    {cat:"롱폼", channel:"DONGHAK", id:"pcWJ6xw_gJw", views:40393},
+    {cat:"롱폼", channel:"도현", id:"JLEoL-tUtg8", views:22336},
+    {cat:"롱폼", channel:"도현", id:"c3HubhviESM", views:9983},
+    {cat:"롱폼", channel:"도현", id:"JGVn_LJ1LFU", views:6438},
+    {cat:"롱폼", channel:"도현", id:"bgejHnqXOy0", views:6015},
+    {cat:"롱폼", channel:"학살", id:"gpfHXQ7AoLI", views:59935},
+    {cat:"롱폼", channel:"학살", id:"7mIKS74z6h0", views:31609},
+    {cat:"롱폼", channel:"학살", id:"6h413-FnjbI", views:24007},
+    {cat:"롱폼", channel:"T1 Buzz", id:"RhHoPjfRIhY", views:7523},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"TC8pSM7A93A", views:17000},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"5eeRgnahwY8", views:15000},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"Jrnrbc12iUI", views:11000},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"1yaCMYXKkt8", views:9500},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"yKj93qMkA9Q", views:8700},
+    {cat:"롱폼", channel:"메이플스토리&랜드", id:"N4t-u13EMls", views:1900},
+    {cat:"롱폼", channel:"BELOSREA", id:"AYBZJNnfFBo", views:10000},
+    {cat:"롱폼", channel:"BELOSREA", id:"9XoPTgCx7dc", views:4000},
+    {cat:"롱폼", channel:"BELOSREA", id:"_4L5FOT4j4Q", views:3700},
+    {cat:"롱폼", channel:"BELOSREA", id:"O8X5A4gGOeE", views:3100},
+    {cat:"롱폼", channel:"POKER FACE", id:"c0Ae9LyM5GA", views:2600},
+    {cat:"롱폼", channel:"POKER FACE", id:"G-4zT0cBVyk", views:2200},
+    {cat:"롱폼", channel:"POKER FACE", id:"Cvt9-6HC6Qk", views:1800},
+    {cat:"롱폼", channel:"POKER FACE", id:"3OG_muLOLUY", views:1300},
+    {cat:"롱폼", channel:"POKER FACE", id:"znYFGdSfXy4", views:1100},
+    {cat:"롱폼", channel:"O2 BLAST", id:"spqnOP4mbJ4", views:4500},
+    {cat:"롱폼", channel:"O2 BLAST", id:"-HToJmu7J0w", views:3400},
+    {cat:"롱폼", channel:"O2 BLAST", id:"WLt-YHicJzU", views:3200},
+    {cat:"롱폼", channel:"O2 BLAST", id:"US9eDmHtxTI", views:2700},
+    {cat:"롱폼", channel:"O2 BLAST", id:"3zQOKucDGv8", views:2300},
+    // ---- 숏폼 (입력 순서대로 표시, 조회수는 화면에 표시하지 않습니다) ----
+    {cat:"숏폼", id:"mx9RksSBma8"},
+    {cat:"숏폼", id:"DHx7Nh2pp_E"},
+    {cat:"숏폼", id:"JsED7H-2FfA"},
+    {cat:"숏폼", id:"dNIs9KPYTsY"},
+    {cat:"숏폼", id:"qaSdZWZ4Mhs"},
+    {cat:"숏폼", id:"ko0KWkyrE1c"},
+    {cat:"숏폼", id:"dibMR_cjNAA"},
+    {cat:"숏폼", id:"S3AoMDONFcU"}
   ];
 
   const filtersEl = document.getElementById('filters');
   const catWrap = document.getElementById('catWrap');
   let current = "ALL";
-  let currentShortsFilter = "all";
 
   CATS.forEach(c=>{
     const n = c==="ALL" ? VIDEOS.length : VIDEOS.filter(v=>v.cat===c).length;
@@ -114,201 +115,83 @@
   function catMeta(cat){
     return CAT_META[cat] || {};
   }
-  function videoFormat(v){
-    return v.format || (catMeta(v.cat).layout === "shorts" ? "short" : "wide");
+  function isShortCat(cat){
+    return catMeta(cat).layout === "shorts";
   }
-  function uniqueValues(values){
-    return values.filter((value,index,self)=>value && self.indexOf(value)===index);
+  function priorityRank(v){
+    const i=LONG_PRIORITY.indexOf(v.channel);
+    return i<0 ? LONG_PRIORITY.length : i;
   }
-  function shortField(v){
-    return v.field || "미분류";
+  // 숏폼: 입력 순서 그대로 / 롱폼: 우선 채널 먼저 → 조회수 높은 순 → 입력 순서
+  function sortedVideos(cat){
+    const list=VIDEOS.filter(v=>v.cat===cat).map((v,i)=>({...v,i}));
+    if(isShortCat(cat)) return list;
+    return list.sort((a,b)=> (priorityRank(a)-priorityRank(b)) || ((b.views||0)-(a.views||0)) || (a.i-b.i));
   }
-  function shortVideoType(v){
-    return v.videoType || "유형 미정";
-  }
-  function shortClient(v){
-    return v.client || "미정";
-  }
-  function parseShortFilter(key){
-    const idx=key.indexOf(':');
-    if(idx<0) return {type:key,value:""};
-    return {type:key.slice(0,idx),value:key.slice(idx+1)};
-  }
-  function matchesShortFilter(v,key){
-    const filter=parseShortFilter(key);
-    if(filter.type==="all") return true;
-    if(filter.type==="field") return shortField(v)===filter.value;
-    if(filter.type==="videoType") return shortVideoType(v)===filter.value;
-    if(filter.type==="client") return shortClient(v)===filter.value;
-    return true;
-  }
-  function shortFilterDefs(list,meta){
-    const cfg=meta.classifications || {};
-    const fields=uniqueValues([
-      ...(cfg.fields || []),
-      ...list.map(v=>v.field).filter(Boolean),
-      ...(list.some(v=>!v.field) ? ["미분류"] : [])
-    ]);
-    const videoTypes=uniqueValues([
-      ...(cfg.videoTypes || []),
-      ...list.map(v=>v.videoType).filter(Boolean),
-      ...(list.some(v=>!v.videoType) ? ["유형 미정"] : [])
-    ]);
-    const clients=uniqueValues([
-      ...(cfg.clients || []),
-      ...list.map(v=>v.client).filter(Boolean),
-      ...(list.some(v=>!v.client) ? ["미정"] : [])
-    ]);
-    return [
-      {key:"all",group:"all",label:"전체",count:list.length},
-      ...fields.map(value=>({key:`field:${value}`,group:"field",label:value,count:list.filter(v=>matchesShortFilter(v,`field:${value}`)).length})),
-      ...videoTypes.map(value=>({key:`videoType:${value}`,group:"videoType",label:value,count:list.filter(v=>matchesShortFilter(v,`videoType:${value}`)).length})),
-      ...clients.map(value=>({key:`client:${value}`,group:"client",label:value,count:list.filter(v=>matchesShortFilter(v,`client:${value}`)).length}))
-    ];
-  }
-  function shortFilterLabel(key){
-    const filter=parseShortFilter(key);
-    if(filter.type==="field") return {kicker:"FIELD",title:filter.value,meta:"분야 예약"};
-    if(filter.type==="videoType") return {kicker:"TYPE",title:filter.value,meta:"영상 분류 예약"};
-    if(filter.type==="client") return {kicker:"CLIENT",title:filter.value,meta:"외주주 예약"};
-    return {kicker:"SHORTS",title:"분류 슬롯",meta:"추가 예정"};
-  }
-  function makeShortsSubnav(list,meta,defs){
-    const nav=document.createElement('div');
-    nav.className='shorts-subnav';
-    nav.setAttribute('aria-label','쇼츠 추가 분류');
-    const groups=[
-      {key:"all",label:"보기"},
-      {key:"field",label:"분야"},
-      {key:"videoType",label:"영상"},
-      {key:"client",label:"외주주"}
-    ];
-    groups.forEach(group=>{
-      const groupDefs=defs.filter(def=>def.group===group.key);
-      if(!groupDefs.length) return;
-      const row=document.createElement('div');
-      row.className='shorts-subrow';
-      const label=document.createElement('span');
-      label.className='shorts-sub-label';
-      label.textContent=group.label;
-      row.appendChild(label);
-      groupDefs.forEach(def=>{
-        const btn=document.createElement('button');
-        btn.type='button';
-        btn.className='subchip'+(currentShortsFilter===def.key?' active':'');
-        btn.innerHTML=`${def.label} <span class="n">${def.count}</span>`;
-        btn.onclick=()=>{
-          currentShortsFilter=def.key;
-          render();
-        };
-        row.appendChild(btn);
-      });
-      nav.appendChild(row);
-    });
-    return nav;
-  }
-  function makeThumb(v,idx){
+  function makeThumb(v,isShort){
     const t=document.createElement('div');
-    const format=videoFormat(v);
     const id=videoId(v);
-    t.className='thumb'+(format==="short"?' thumb-short':'');
+    const format=isShort?"short":"wide";
+    const label=isShort ? "숏폼" : (v.channel || "롱폼");
+    t.className='thumb'+(isShort?' thumb-short':'');
     t.setAttribute('tabindex','0');
     t.setAttribute('role','button');
-    t.setAttribute('aria-label',v.cat+' 영상 재생');
-    const viewsBadge = format==="short" ? "" : `<span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>`;
+    t.setAttribute('aria-label',label+' 영상 재생');
+    const viewsBadge = (isShort || !v.views) ? "" : `<span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>`;
     t.innerHTML=`
-      <img src="${thumbUrl(v)}" loading="lazy" alt="${v.cat}"
-           >
-      <span class="rank${idx===0?' top':''}">#${idx+1}</span>
+      <img src="${thumbUrl(v)}" loading="lazy" alt="${label}">
       ${viewsBadge}
       <div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
     t.addEventListener('click',()=>openVideo(id,format));
     t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(id,format);}});
     return t;
   }
-  function makeReserveSlot(cat,idx,filterKey){
-    const filter=shortFilterLabel(filterKey);
-    const card=document.createElement('article');
-    card.className='card card-short card-reserve';
-    card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
-    card.innerHTML=`
-      <div class="thumb thumb-short thumb-reserve" aria-hidden="true">
-        <span class="rank">${String(idx + 1).padStart(2,'0')}</span>
-        <div class="reserve-frame">
-          <span class="reserve-kicker">${filter.kicker}</span>
-          <span class="reserve-title">${filter.title}</span>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="card-cat">${cat}</div>
-        <div class="card-views">${filter.meta}</div>
-      </div>`;
-    return card;
-  }
 
   function render(){
     catWrap.innerHTML='';
     const cats = CATS.filter(c=>c!=="ALL" && (current==="ALL"||current===c));
-    cats.forEach((cat,ci)=>{
-      // 조회수 내림차순 (동률은 입력 순서 유지)
-      const rawList=VIDEOS.filter(v=>v.cat===cat)
-        .map((v,i)=>({...v,i}))
-        .sort((a,b)=> (b.views-a.views) || (a.i-b.i));
-
+    cats.forEach(cat=>{
+      const list=sortedVideos(cat);
       const idxNum = String(CATS.indexOf(cat)).padStart(2,'0');
       const meta = catMeta(cat);
-      const isShorts = meta.layout==="shorts";
-      const shortDefs = isShorts ? shortFilterDefs(rawList,meta) : [];
-      if(isShorts && !shortDefs.some(def=>def.key===currentShortsFilter)) currentShortsFilter="all";
-      const list = isShorts && currentShortsFilter!=="all"
-        ? rawList.filter(v=>matchesShortFilter(v,currentShortsFilter))
-        : rawList;
-      const itemLabel = meta.itemLabel || "VIDEOS";
-      const countText = isShorts && currentShortsFilter!=="all" && rawList.length ? `${list.length}/${rawList.length}` : list.length;
+      const isShorts = isShortCat(cat);
       const block=document.createElement('div');
       block.className='cat-block reveal'+(isShorts?' cat-shorts':'');
       block.innerHTML=`<div class="cat-head">
           <span class="cat-idx">${idxNum}</span>
           <span class="cat-name">${cat}</span>
-          <span class="cat-count">${countText} ${itemLabel}</span>
-          <span class="cat-note">${meta.note || "Sorted by views"}</span>
+          <span class="cat-count">${list.length} ${meta.itemLabel || "VIDEOS"}</span>
+          ${meta.note ? `<span class="cat-note">${meta.note}</span>` : ""}
         </div>`;
 
       const grid=document.createElement('div');
-      grid.className='grid'+(isShorts?' grid-shorts':'')+(list.length===0?' grid-empty':'');
-      if(list.length){
-        list.forEach((v,idx)=>{
-          const card=document.createElement('article');
-          card.className='card'+(videoFormat(v)==="short"?' card-short':'');
-          card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
-          card.appendChild(makeThumb(v,idx));
+      grid.className='grid'+(isShorts?' grid-shorts':' grid-long');
+      list.forEach((v,idx)=>{
+        const card=document.createElement('article');
+        card.className='card'+(isShorts?' card-short':'');
+        card.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
+        card.appendChild(makeThumb(v,isShorts));
+        if(!isShorts){
           const body=document.createElement('div');
           body.className='card-body';
-          body.innerHTML=videoFormat(v)==="short"
-            ? `<div class="card-cat">#${idx+1} · ${v.cat}</div>
-              <div class="short-meta"><span>${shortField(v)}</span><span>${shortVideoType(v)}</span><span>${shortClient(v)}</span></div>`
-            : `<div class="card-cat">#${idx+1} · ${v.cat}</div>
-              <div class="card-views">${fmtViews(v.views)}</div>`;
+          body.innerHTML=`<div class="card-cat">${v.channel || ""}</div>
+            <div class="card-views">${fmtViews(v.views)}</div>`;
           card.appendChild(body);
-          grid.appendChild(card);
-        });
-      }else if(isShorts){
-        const slots = meta.reserveSlots || 3;
-        for(let i=0;i<slots;i++) grid.appendChild(makeReserveSlot(cat,i,currentShortsFilter));
-      }
+        }
+        grid.appendChild(card);
+      });
       if(isShorts){
         const slider=document.createElement('div');
         slider.className='shorts-slider';
         const controls=document.createElement('div');
         controls.className='shorts-controls';
         controls.innerHTML=`
-          <button class="slider-btn" type="button" data-slide="-1" aria-label="쇼츠 이전">
+          <button class="slider-btn" type="button" data-slide="-1" aria-label="숏폼 이전">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
           </button>
-          <button class="slider-btn" type="button" data-slide="1" aria-label="쇼츠 다음">
+          <button class="slider-btn" type="button" data-slide="1" aria-label="숏폼 다음">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
           </button>`;
-        slider.appendChild(makeShortsSubnav(rawList,meta,shortDefs));
         slider.appendChild(controls);
         slider.appendChild(grid);
         block.appendChild(slider);
@@ -323,12 +206,15 @@
   function setupShortsSlider(slider,track){
     const buttons=slider.querySelectorAll('[data-slide]');
     const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 한 번 누를 때 화면에 보이는 카드 수만큼(데스크톱 4장) 한 페이지씩 넘깁니다.
     const step=()=>{
       const card=track.querySelector('.card');
       if(!card) return Math.max(track.clientWidth * .8, 240);
       const styles=window.getComputedStyle(track);
-      const gap=parseFloat(styles.columnGap || styles.gap) || 24;
-      return card.getBoundingClientRect().width + gap;
+      const gap=parseFloat(styles.columnGap || styles.gap) || 20;
+      const unit=card.getBoundingClientRect().width + gap;
+      const visible=Math.max(1,Math.floor((track.clientWidth + gap) / unit));
+      return unit * visible;
     };
     const update=()=>{
       const max=Math.max(track.scrollWidth-track.clientWidth,0);
@@ -350,6 +236,7 @@
       });
     });
     track.addEventListener('scroll',()=>requestAnimationFrame(update),{passive:true});
+    window.addEventListener('resize',update);
     update();
   }
 
@@ -408,6 +295,7 @@
     const videoClass = format==="short" ? "video-wrap video-wrap-short" : "video-wrap";
     openModal(`<div class="${videoClass}"><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
   }
+  const KAKAO_URL='https://open.kakao.com/o/s4NuyKXi';
   function openContactModal(){
     openModal(`<div class="modal-contact">
         <div class="modal-kicker">Video Editor</div>
@@ -421,12 +309,14 @@
         <p class="modal-note">영상 편집 의뢰와 협업 문의는 아래 연락처로 편하게 남겨주세요.</p>
         <div class="row">
           <a href="https://discord.com/users/jimin719" target="_blank" rel="noopener" class="btn btn-primary">Discord · jimin719</a>
+          <a href="${KAKAO_URL}" target="_blank" rel="noopener" class="btn btn-ghost">카카오톡 오픈채팅</a>
           <a href="mailto:jimin0377@naver.com" class="btn btn-ghost">Email 보내기</a>
           <button type="button" class="btn btn-ghost" id="copyDiscordModal">아이디 복사</button>
         </div>
         <div class="modal-contact-info">
           <p>DISCORD <strong>jimin719</strong></p>
           <p>EMAIL <strong>jimin0377@naver.com</strong></p>
+          <p>KAKAOTALK <strong><a href="${KAKAO_URL}" target="_blank" rel="noopener">오픈채팅 바로가기</a></strong></p>
         </div>
       </div>`);
     const cb=document.getElementById('copyDiscordModal');
