@@ -68,15 +68,28 @@
     {cat:"숏폼", id:"S3AoMDONFcU"}
   ];
 
+  // 보안: YouTube 영상 ID 형식(영문/숫자/_/- 11자)이 아닌 항목은 화면에 넣지 않습니다.
+  const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  function isValidVideo(v){
+    const ok = VIDEO_ID_RE.test(videoId(v));
+    if(!ok) console.warn('영상 ID 형식이 올바르지 않아 제외했습니다:', v);
+    return ok;
+  }
+  const ITEMS = VIDEOS.filter(isValidVideo);
+  // 보안: HTML에 값을 넣을 때는 항상 이스케이프합니다.
+  function esc(value){
+    return String(value==null ? "" : value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+
   const filtersEl = document.getElementById('filters');
   const catWrap = document.getElementById('catWrap');
   let current = "ALL";
 
   CATS.forEach(c=>{
-    const n = c==="ALL" ? VIDEOS.length : VIDEOS.filter(v=>v.cat===c).length;
+    const n = c==="ALL" ? ITEMS.length : ITEMS.filter(v=>v.cat===c).length;
     const b=document.createElement('button');
     b.className='chip'+(c==="ALL"?' active':'');
-    b.innerHTML=`${c} <span class="n">${n}</span>`;
+    b.innerHTML=`${esc(c)} <span class="n">${n}</span>`;
     b.onclick=()=>{current=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();};
     filtersEl.appendChild(b);
   });
@@ -97,7 +110,7 @@
   function videoId(v){return youtubeId(v.id || v.url);}
   function thumbUrl(v){
     const id=typeof v==='object' ? videoId(v) : youtubeId(v);
-    return (window.__resources && window.__resources['t_'+id]) || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
   }
   function fmtShort(n){
     if(!n) return "";
@@ -124,7 +137,7 @@
   }
   // 숏폼: 입력 순서 그대로 / 롱폼: 우선 채널 먼저 → 조회수 높은 순 → 입력 순서
   function sortedVideos(cat){
-    const list=VIDEOS.filter(v=>v.cat===cat).map((v,i)=>({...v,i}));
+    const list=ITEMS.filter(v=>v.cat===cat).map((v,i)=>({...v,i}));
     if(isShortCat(cat)) return list;
     return list.sort((a,b)=> (priorityRank(a)-priorityRank(b)) || ((b.views||0)-(a.views||0)) || (a.i-b.i));
   }
@@ -136,10 +149,10 @@
     t.className='thumb'+(isShort?' thumb-short':'');
     t.setAttribute('tabindex','0');
     t.setAttribute('role','button');
-    t.setAttribute('aria-label',label+' 영상 재생');
+    t.setAttribute('aria-label',label+' 영상 재생'); // setAttribute는 자동으로 안전하게 처리됩니다
     const viewsBadge = (isShort || !v.views) ? "" : `<span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>`;
     t.innerHTML=`
-      <img src="${thumbUrl(v)}" loading="lazy" alt="${label}">
+      <img src="${thumbUrl(v)}" loading="lazy" alt="${esc(label)}">
       ${viewsBadge}
       <div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
     t.addEventListener('click',()=>openVideo(id,format));
@@ -159,9 +172,9 @@
       block.className='cat-block reveal'+(isShorts?' cat-shorts':'');
       block.innerHTML=`<div class="cat-head">
           <span class="cat-idx">${idxNum}</span>
-          <span class="cat-name">${cat}</span>
+          <span class="cat-name">${esc(cat)}</span>
           <span class="cat-count">${list.length} ${meta.itemLabel || "VIDEOS"}</span>
-          ${meta.note ? `<span class="cat-note">${meta.note}</span>` : ""}
+          ${meta.note ? `<span class="cat-note">${esc(meta.note)}</span>` : ""}
         </div>`;
 
       const grid=document.createElement('div');
@@ -174,7 +187,7 @@
         if(!isShorts){
           const body=document.createElement('div');
           body.className='card-body';
-          body.innerHTML=`<div class="card-cat">${v.channel || ""}</div>
+          body.innerHTML=`<div class="card-cat">${esc(v.channel)}</div>
             <div class="card-views">${fmtViews(v.views)}</div>`;
           card.appendChild(body);
         }
@@ -293,7 +306,10 @@
   }
   function openVideo(id,format){
     const videoClass = format==="short" ? "video-wrap video-wrap-short" : "video-wrap";
-    openModal(`<div class="${videoClass}"><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
+    if(!VIDEO_ID_RE.test(id)) return;
+    // youtube-nocookie: 재생 전 추적 쿠키를 심지 않는 YouTube 도메인 / sandbox: iframe 권한 최소화
+    // (referrer는 YouTube 임베드 인식에 필요해 origin만 전달합니다)
+    openModal(`<div class="${videoClass}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>`);
   }
   const KAKAO_URL='https://open.kakao.com/o/s4NuyKXi';
   function openContactModal(){

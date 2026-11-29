@@ -28,10 +28,16 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
+      # 사이트에 필요한 파일만 배포합니다. (README/수정 안내 문서 등은 공개하지 않음)
+      - name: Prepare site files
+        run: |
+          mkdir _site
+          cp -r index.html css js _site/
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
