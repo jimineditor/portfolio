@@ -149,10 +149,13 @@
     t.className='thumb'+(isShort?' thumb-short':'');
     t.setAttribute('tabindex','0');
     t.setAttribute('role','button');
-    t.setAttribute('aria-label',label+' 영상 재생'); // setAttribute는 자동으로 안전하게 처리됩니다
+    t.setAttribute('aria-label',label+' 영상 재생');
     const viewsBadge = (isShort || !v.views) ? "" : `<span class="views-badge"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmtShort(v.views)}</span>`;
+    // 롱폼: 누구(어느 채널/프로젝트) 작업물인지 썸네일 좌상단에 배지로 표시
+    const channelBadge = (isShort || !v.channel) ? "" : `<span class="channel-badge">${esc(v.channel)}</span>`;
     t.innerHTML=`
       <img src="${thumbUrl(v)}" loading="lazy" alt="${esc(label)}">
+      ${channelBadge}
       ${viewsBadge}
       <div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
     t.addEventListener('click',()=>openVideo(id,format));
