@@ -33,6 +33,7 @@
   a:hover{color:var(--text)}
   img{display:block;max-width:100%}
   button{font-family:inherit}
+  a,button{-webkit-tap-highlight-color:transparent}
   ::selection{background:rgba(90,200,250,.3)}
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:0}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
@@ -310,7 +311,7 @@
   #contact h2{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;letter-spacing:-.03em;margin-bottom:18px;line-height:1.1}
   #contact .contact-desc{color:var(--muted);max-width:480px;margin:0 auto 40px;text-wrap:pretty}
   .contact-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-  .contact-id{margin-top:26px;font-family:var(--mono);font-size:.8rem;color:var(--dim);letter-spacing:.04em}
+  .contact-id{margin-top:26px;font-family:var(--mono);font-size:.8rem;color:var(--dim);letter-spacing:.04em;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
   .contact-id strong{color:var(--text);font-weight:600}
   .contact-id a,.modal-contact-info a{border-bottom:1px solid var(--line-strong);transition:color .2s,border-color .2s}
   .contact-id a:hover,.modal-contact-info a:hover{color:var(--accent);border-color:var(--accent)}
@@ -318,13 +319,13 @@
   /* ---------- MODAL ---------- */
   .modal-overlay{
     position:fixed;inset:0;z-index:200;display:none;
-    align-items:center;justify-content:center;padding:24px;
+    align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto;
     background:rgba(5,5,8,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   }
   .modal-overlay.open{display:flex;animation:fade .25s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .modal{
-    position:relative;width:100%;max-width:960px;
+    position:relative;width:100%;max-width:960px;margin:auto;
     background:var(--card);border:1px solid var(--line-strong);border-radius:0;
     overflow:hidden;box-shadow:0 40px 100px -20px rgba(0,0,0,.9);
     animation:pop .32s cubic-bezier(.2,.9,.3,1.15);
@@ -366,8 +367,6 @@
     .grid-shorts .card-short{flex-basis:calc((100% - 40px) / 3)}
   }
   @media(max-width:900px){
-    .grid{grid-template-columns:repeat(2,1fr)}
-    .grid-shorts .card-short{flex-basis:calc((100% - 20px) / 2)}
     .about-grid{grid-template-columns:1fr;gap:48px}
     .stat{padding-right:28px;margin-right:28px}
   }
@@ -380,10 +379,10 @@
     .nav-links.open{transform:translateY(0);pointer-events:auto}
     .nav-links a{padding:15px 0;border-bottom:1px solid var(--line);width:100%}
     .nav-links a::after{display:none}
-    .menu-btn{display:block}
+    .menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin-right:-8px}
     .logo .tag{display:none}
     .grid{grid-template-columns:repeat(2,1fr)}
-    .grid{gap:16px}
+    .grid{gap:12px}
     .grid-shorts{gap:16px;padding-bottom:16px}
     .grid-shorts .card-short{flex-basis:calc((100% - 16px) / 2)}
     .card-short{max-width:none}
@@ -393,7 +392,35 @@
     .hero-stats{margin-top:52px}
     .stat{padding:18px 20px 0 0;margin-right:20px}
     .stat .num{font-size:1.6rem}
-    section{padding:80px 0}
+    section{padding:72px 0}
+    .hero{padding-top:104px}
+    .hero h1{font-size:clamp(2rem,10vw,3rem);margin-bottom:24px}
+    .hero p.lead{margin-bottom:32px}
+    .eyebrow{font-size:.64rem;letter-spacing:.14em;padding:8px 12px;margin-bottom:28px}
+    .hero-cta .btn{padding:14px 24px}
+    .marquee{margin-top:56px}
+    #contact{padding:72px 0 76px}
+    .contact-icon{width:60px;height:60px;margin-bottom:22px}
+    .contact-links{flex-direction:column;align-items:stretch;max-width:360px;margin:0 auto}
+    .contact-links .btn{width:100%;padding:15px 20px}
+    .contact-id{flex-direction:column;align-items:center;gap:6px;font-size:.74rem}
+    .contact-id .sep{display:none}
+    .sec-head{margin-bottom:36px}
+    .filters{margin-bottom:36px}
+    .cat-head{gap:14px;flex-wrap:wrap}
+    .cat-idx{font-size:2.1rem}
+    /* 롱폼: 모바일도 2열. 썸네일 배지는 숨기고 카드 하단에 채널/조회수를 세로로 표시 */
+    .grid-long .channel-badge,.grid-long .views-badge{display:none}
+    .grid-long .card-body{flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px 12px}
+    .grid-long .card-cat{font-size:.78rem;line-height:1.3}
+    .grid-long .card-views{font-size:.72rem}
+    .modal-overlay{padding:12px}
+    .modal-close{width:44px;height:44px}
+    .modal-contact h3{font-size:2rem}
+    .modal-contact .row{flex-direction:column;align-items:stretch}
+    .modal-contact .row .btn{width:100%}
+    .modal-profile{margin:22px 0}
+    footer{padding:36px 0}
     .cat-block{margin-top:64px}
     .cat-note{display:none}
     .contact-block{padding:0}
@@ -404,8 +431,19 @@
     .modal-contact-info{grid-template-columns:1fr}
   }
   @media(max-width:430px){
-    .grid{grid-template-columns:1fr}
     .grid-shorts .card-short{flex-basis:min(78vw,240px)}
+  }
+  @media(max-width:340px){
+    .grid{grid-template-columns:1fr}
+  }
+  /* 터치 기기: hover 상태가 눌린 채 남지 않도록 */
+  @media(hover:none){
+    .card:hover{transform:none;box-shadow:none}
+    .card:hover .thumb img{transform:none;opacity:.9}
+    /* hover가 없으니 재생 아이콘을 항상 작게 보여줍니다 */
+    .play{opacity:1}
+    .play span{width:44px;height:44px;opacity:.92;transform:none}
+    .play svg{width:18px;height:18px}
   }
 
 /* ---------- SUBTLE MOTION ENHANCEMENTS ---------- */
