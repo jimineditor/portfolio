@@ -8,6 +8,7 @@
 - 롱폼 영상 추가: `VIDEOS` 배열에 `{cat:"롱폼", channel:"채널명", url:"YouTube 전체 주소", views:조회수}` 추가
 - 숏폼 영상 추가: `VIDEOS` 배열에 `{cat:"숏폼", url:"YouTube 쇼츠 주소"}` 추가
 - 롱폼 맨 앞에 보여줄 채널 수정: `js/main.js` 파일의 `LONG_PRIORITY` 배열
+- 롱폼 채널 필터 버튼 순서 수정: `js/main.js` 파일의 `LONG_CHANNELS` 배열
 - 카카오톡 오픈채팅 링크 수정: `index.html`(Contact 섹션)과 `js/main.js`의 `KAKAO_URL`
 
 ## 가장 많이 수정하는 파일
@@ -78,6 +79,7 @@ const CATS = ["ALL","숏폼","롱폼"];
 ```
 
 - 숏폼은 세로형 영상이 한 화면에 4장씩 보이는 가로 슬라이더입니다. 입력한 순서대로 표시되고 조회수는 보이지 않습니다.
+- 롱폼 위쪽에 채널 필터 버튼(전체 / DONGHAK / 도현 …)이 있고, 누르면 그 채널 영상만 보입니다. 버튼 순서는 `LONG_CHANNELS`에서 바꿉니다. 영상 데이터에 새 채널 이름을 쓰면 `LONG_CHANNELS`에 없어도 버튼이 자동으로 뒤에 추가됩니다.
 - 롱폼은 4열 그리드입니다. `LONG_PRIORITY`에 적힌 채널(현재 DONGHAK)이 맨 앞에 나오고, 그 뒤는 조회수 높은 순입니다.
 
 ### 영상 추가 / 수정

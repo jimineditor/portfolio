@@ -4,6 +4,7 @@
   // 3. 숏폼 영상 예시: {cat:"숏폼", url:"https://www.youtube.com/shorts/YouTube영상ID"}
   // 4. 카테고리는 숏폼 / 롱폼 두 가지뿐입니다. (CATS 배열)
   // 5. 롱폼에서 맨 앞에 보여줄 채널 수정: LONG_PRIORITY 배열을 수정합니다.
+  // 6. 롱폼 채널 필터 버튼 순서 수정: LONG_CHANNELS 배열을 수정합니다.
 
 // ---- DATA ----
   // 카테고리 표시 순서
@@ -15,6 +16,8 @@
   // 롱폼에서 맨 앞(1번칸부터)에 노출할 채널. 앞에 적을수록 먼저 나옵니다.
   // 그 뒤 나머지 채널은 조회수 높은 순입니다.
   const LONG_PRIORITY = ["DONGHAK"];
+  // 롱폼 채널 필터 버튼 순서. 여기에 없어도 영상 데이터에 있는 채널은 자동으로 뒤에 추가됩니다.
+  const LONG_CHANNELS = ["DONGHAK","도현","학살","T1 Buzz","메이플스토리&랜드","BELOSREA","POKER FACE","O2 BLAST"];
   // YouTube 링크 넣는 곳
   // url에는 YouTube 전체 주소를, id에는 YouTube 영상 ID만 넣습니다. 둘 중 하나만 있으면 됩니다.
   // channel: 롱폼 카드에 표시되는 채널/프로젝트 이름
@@ -84,6 +87,7 @@
   const filtersEl = document.getElementById('filters');
   const catWrap = document.getElementById('catWrap');
   let current = "ALL";
+  let currentChannel = "all"; // 롱폼 채널 필터 ("all" 또는 채널 이름)
 
   CATS.forEach(c=>{
     const n = c==="ALL" ? ITEMS.length : ITEMS.filter(v=>v.cat===c).length;
@@ -141,6 +145,31 @@
     if(isShortCat(cat)) return list;
     return list.sort((a,b)=> (priorityRank(a)-priorityRank(b)) || ((b.views||0)-(a.views||0)) || (a.i-b.i));
   }
+  // 롱폼 채널 필터 목록: [{key,label,count}] (전체 + 채널별)
+  function channelDefs(list){
+    const present=list.map(v=>v.channel).filter(Boolean);
+    const names=[...LONG_CHANNELS.filter(n=>present.includes(n)), ...present.filter((n,i)=>!LONG_CHANNELS.includes(n) && present.indexOf(n)===i)];
+    return [
+      {key:"all",label:"전체",count:list.length},
+      ...names.map(n=>({key:n,label:n,count:list.filter(v=>v.channel===n).length}))
+    ];
+  }
+  function makeChannelFilter(defs){
+    const nav=document.createElement('div');
+    nav.className='channel-filter';
+    nav.setAttribute('role','group');
+    nav.setAttribute('aria-label','채널 필터');
+    defs.forEach(def=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='subchip'+(currentChannel===def.key?' active':'');
+      btn.setAttribute('aria-pressed',currentChannel===def.key?'true':'false');
+      btn.innerHTML=`${esc(def.label)} <span class="n">${def.count}</span>`;
+      btn.onclick=()=>{currentChannel=def.key;render();};
+      nav.appendChild(btn);
+    });
+    return nav;
+  }
   function makeThumb(v,isShort){
     const t=document.createElement('div');
     const id=videoId(v);
@@ -167,7 +196,11 @@
     catWrap.innerHTML='';
     const cats = CATS.filter(c=>c!=="ALL" && (current==="ALL"||current===c));
     cats.forEach(cat=>{
-      const list=sortedVideos(cat);
+      const allList=sortedVideos(cat);
+      const isLongCat=!isShortCat(cat);
+      const chDefs=isLongCat ? channelDefs(allList) : [];
+      if(isLongCat && !chDefs.some(d=>d.key===currentChannel)) currentChannel="all";
+      const list=(isLongCat && currentChannel!=="all") ? allList.filter(v=>v.channel===currentChannel) : allList;
       const idxNum = String(CATS.indexOf(cat)).padStart(2,'0');
       const meta = catMeta(cat);
       const isShorts = isShortCat(cat);
@@ -176,9 +209,11 @@
       block.innerHTML=`<div class="cat-head">
           <span class="cat-idx">${idxNum}</span>
           <span class="cat-name">${esc(cat)}</span>
-          <span class="cat-count">${list.length} ${meta.itemLabel || "VIDEOS"}</span>
+          <span class="cat-count">${list.length===allList.length ? list.length : list.length+"/"+allList.length} ${meta.itemLabel || "VIDEOS"}</span>
           ${meta.note ? `<span class="cat-note">${esc(meta.note)}</span>` : ""}
         </div>`;
+
+      if(isLongCat) block.appendChild(makeChannelFilter(chDefs));
 
       const grid=document.createElement('div');
       grid.className='grid'+(isShorts?' grid-shorts':' grid-long');
@@ -216,6 +251,10 @@
         block.appendChild(grid);
       }
       catWrap.appendChild(block);
+      // 다시 그려도 선택된 채널 칩이 화면 안에 보이도록, 칩 줄(모바일은 가로 스크롤)을 선택 칩 기준으로 맞춥니다.
+      const cf=block.querySelector('.channel-filter');
+      const activeChip=cf && cf.querySelector('.active');
+      if(activeChip) cf.scrollLeft=activeChip.offsetLeft-(cf.clientWidth-activeChip.offsetWidth)/2;
       requestAnimationFrame(()=>observeReveals(block));
     });
   }
